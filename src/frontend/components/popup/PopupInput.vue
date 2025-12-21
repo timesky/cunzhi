@@ -43,6 +43,9 @@ const customPromptEnabled = ref(true)
 const showInsertDialog = ref(false)
 const pendingPromptContent = ref('')
 
+// 上下文追加整体开关（默认关闭）
+const contextAppendEnabled = ref(false)
+
 // 移除条件性prompt状态管理，直接使用prompt的current_state
 
 // 分离普通prompt和条件性prompt
@@ -345,7 +348,7 @@ function insertPromptContent(content: string, mode: 'replace' | 'append' = 'repl
       textareaRef.value.focus()
       // 尝试将光标移到末尾（对于Naive UI组件）
       try {
-        const inputElement = textareaRef.value.$el?.querySelector('textarea') || textareaRef.value.inputElRef
+        const inputElement = (textareaRef.value as any).$el?.querySelector('textarea') || (textareaRef.value as any).inputElRef
         if (inputElement && typeof inputElement.setSelectionRange === 'function') {
           inputElement.setSelectionRange(inputElement.value.length, inputElement.value.length)
         }
@@ -384,7 +387,7 @@ async function handleConditionalToggle(promptId: string, value: boolean) {
   }
   catch (error) {
     console.error('保存条件性prompt状态失败:', error)
-    message.error(`保存设置失败: ${(error as any)?.message}` || error)
+    message.error(`保存设置失败: ${(error as Error)?.message || String(error)}`)
 
     // 回滚本地状态
     if (prompt) {
@@ -395,6 +398,11 @@ async function handleConditionalToggle(promptId: string, value: boolean) {
 
 // 生成条件性prompt的追加内容
 function generateConditionalContent(): string {
+  // 如果整体开关关闭，不追加任何内容
+  if (!contextAppendEnabled.value) {
+    return ''
+  }
+
   const conditionalTexts: string[] = []
 
   conditionalPrompts.value.forEach((prompt) => {
@@ -733,11 +741,27 @@ defineExpose({
 
       <!-- 上下文追加区域 -->
       <div v-if="customPromptEnabled && conditionalPrompts.length > 0" class="space-y-2" data-guide="context-append">
-        <div class="text-xs text-on-surface-secondary flex items-center gap-2">
-          <div class="i-carbon-settings-adjust w-3 h-3 text-primary-500" />
-          <span>上下文追加:</span>
+        <div class="text-xs text-on-surface-secondary flex items-center gap-2 justify-between">
+          <div class="flex items-center gap-2">
+            <div class="i-carbon-settings-adjust w-3 h-3 text-primary-500" />
+            <span>上下文追加:</span>
+          </div>
+          <!-- 整体开关 -->
+          <n-switch
+            v-model:value="contextAppendEnabled"
+            size="small"
+            @update:value="() => emitUpdate()"
+          >
+            <template #checked>
+              <span class="text-xs">开启</span>
+            </template>
+            <template #unchecked>
+              <span class="text-xs">关闭</span>
+            </template>
+          </n-switch>
         </div>
-        <div class="grid grid-cols-2 gap-2">
+        <!-- 条件列表，仅在整体开关开启时显示 -->
+        <div v-if="contextAppendEnabled" class="grid grid-cols-2 gap-2">
           <div
             v-for="prompt in conditionalPrompts"
             :key="prompt.id"
@@ -757,6 +781,10 @@ defineExpose({
               @update:value="(value: boolean) => handleConditionalToggle(prompt.id, value)"
             />
           </div>
+        </div>
+        <!-- 关闭时的提示 -->
+        <div v-else class="text-xs text-on-surface-secondary opacity-60 italic">
+          已关闭，发送时不会追加任何上下文内容
         </div>
       </div>
 
