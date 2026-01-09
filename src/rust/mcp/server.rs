@@ -10,6 +10,7 @@ use std::collections::HashMap;
 use super::tools::{InteractionTool, MemoryTool, AcemcpTool};
 use super::types::{ZhiRequest, JiyiRequest};
 use crate::config::load_standalone_config;
+use crate::constants::mcp;
 use crate::{log_important, log_debug};
 
 #[derive(Clone)]
@@ -61,10 +62,10 @@ impl ServerHandler for ZhiServer {
             protocol_version: ProtocolVersion::V_2024_11_05,
             capabilities: ServerCapabilities::builder().enable_tools().build(),
             server_info: Implementation {
-                name: "Zhi-mcp".to_string(),
+                name: "mtools-mcp".to_string(),
                 version: env!("CARGO_PKG_VERSION").to_string(),
             },
-            instructions: Some("Zhi 智能代码审查工具，支持交互式对话和记忆管理".to_string()),
+            instructions: Some("m工具集 MCP 工具集：交互/记忆/代码搜索".to_string()),
         }
     }
 
@@ -86,7 +87,7 @@ impl ServerHandler for ZhiServer {
 
         let mut tools = Vec::new();
 
-        // 寸止工具始终可用（必需工具）
+        // m工具集工具始终可用（必需工具）
         let zhi_schema = serde_json::json!({
             "type": "object",
             "properties": {
@@ -109,7 +110,7 @@ impl ServerHandler for ZhiServer {
 
         if let serde_json::Value::Object(schema_map) = zhi_schema {
             tools.push(Tool {
-                name: Cow::Borrowed("zhi"),
+                name: Cow::Owned(mcp::TOOL_ZHI.to_string()),
                 description: Some(Cow::Borrowed("智能代码审查交互工具，支持预定义选项、自由文本输入和图片上传")),
                 input_schema: Arc::new(schema_map),
                 annotations: None,
@@ -117,7 +118,7 @@ impl ServerHandler for ZhiServer {
         }
 
         // 记忆管理工具 - 仅在启用时添加
-        if self.is_tool_enabled("ji") {
+        if self.is_tool_enabled(mcp::TOOL_JI) {
             let ji_schema = serde_json::json!({
                 "type": "object",
                 "properties": {
@@ -143,7 +144,7 @@ impl ServerHandler for ZhiServer {
 
             if let serde_json::Value::Object(schema_map) = ji_schema {
                 tools.push(Tool {
-                    name: Cow::Borrowed("ji"),
+                    name: Cow::Owned(mcp::TOOL_JI.to_string()),
                     description: Some(Cow::Borrowed("全局记忆管理工具，用于存储和管理重要的开发规范、用户偏好和最佳实践")),
                     input_schema: Arc::new(schema_map),
                     annotations: None,
@@ -152,7 +153,7 @@ impl ServerHandler for ZhiServer {
         }
 
         // 代码搜索工具 - 仅在启用时添加
-        if self.is_tool_enabled("sou") {
+        if self.is_tool_enabled(mcp::TOOL_SOU) {
             tools.push(AcemcpTool::get_tool_definition());
         }
 
@@ -172,7 +173,7 @@ impl ServerHandler for ZhiServer {
         log_debug!("收到工具调用请求: {}", request.name);
 
         match request.name.as_ref() {
-            "zhi" => {
+            tool_name if tool_name == mcp::TOOL_ZHI => {
                 // 解析请求参数
                 let arguments_value = request.arguments
                     .map(serde_json::Value::Object)
@@ -181,12 +182,12 @@ impl ServerHandler for ZhiServer {
                 let zhi_request: ZhiRequest = serde_json::from_value(arguments_value)
                     .map_err(|e| McpError::invalid_params(format!("参数解析失败: {}", e), None))?;
 
-                // 调用寸止工具
+                // 调用 m工具集工具
                 InteractionTool::zhi(zhi_request).await
             }
-            "ji" => {
+            tool_name if tool_name == mcp::TOOL_JI => {
                 // 检查记忆管理工具是否启用
-                if !self.is_tool_enabled("ji") {
+                if !self.is_tool_enabled(mcp::TOOL_JI) {
                     return Err(McpError::internal_error(
                         "记忆管理工具已被禁用".to_string(),
                         None
@@ -204,9 +205,9 @@ impl ServerHandler for ZhiServer {
                 // 调用记忆工具
                 MemoryTool::jiyi(ji_request).await
             }
-            "sou" => {
+            tool_name if tool_name == mcp::TOOL_SOU => {
                 // 检查代码搜索工具是否启用
-                if !self.is_tool_enabled("sou") {
+                if !self.is_tool_enabled(mcp::TOOL_SOU) {
                     return Err(McpError::internal_error(
                         "代码搜索工具已被禁用".to_string(),
                         None

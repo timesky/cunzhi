@@ -1,18 +1,18 @@
 [package]
-name = "cunzhi"
+name = "mtools"
 version = "0.4.0"
 edition = "2021"
-default-run = "等一下"
+default-run = "wmtools"
 
 [lib]
 path = "src/rust/lib.rs"
 
 [[bin]]
-name = "等一下"
+name = "wmtools"
 path = "src/rust/main.rs"
 
 [[bin]]
-name = "寸止"
+name = "mtools"
 path = "src/rust/bin/mcp_server.rs"
 
 [dependencies]

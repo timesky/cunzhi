@@ -42,35 +42,35 @@ pnpm build
 echo -e "${YELLOW}� 构建 Rust 后端...${NC}"
 cd "$PROJECT_DIR"
 
-# 构建 MCP 服务器（寸止）
-cargo build --release --bin 寸止
+# 构建 MCP 服务器（mtools）
+cargo build --release --bin mtools
 
-# 构建 Tauri 应用（等一下）- 需要包含前端资源
+# 构建 Tauri 应用（wmtools）- 需要包含前端资源
 echo -e "${YELLOW}🖥️  构建 Tauri 应用...${NC}"
 if cargo tauri --version >/dev/null 2>&1; then
     cargo tauri build --no-bundle
     # 复制 Tauri 构建的二进制文件
-    if [ -f "src-tauri/target/release/等一下" ]; then
-        cp "src-tauri/target/release/等一下" "target/release/等一下"
+    if [ -f "src-tauri/target/release/wmtools" ]; then
+        cp "src-tauri/target/release/wmtools" "target/release/wmtools"
     fi
 else
     echo -e "${YELLOW}⚠️  未找到 tauri-cli，尝试安装...${NC}"
     cargo install tauri-cli
     cargo tauri build --no-bundle
-    if [ -f "src-tauri/target/release/等一下" ]; then
-        cp "src-tauri/target/release/等一下" "target/release/等一下"
+    if [ -f "src-tauri/target/release/wmtools" ]; then
+        cp "src-tauri/target/release/wmtools" "target/release/wmtools"
     fi
 fi
 
 # 检查构建结果
-if [ ! -f "target/release/寸止" ]; then
-    echo -e "${RED}❌ 构建失败: 找不到 寸止 二进制文件${NC}"
+if [ ! -f "target/release/mtools" ]; then
+    echo -e "${RED}❌ 构建失败: 找不到 mtools 二进制文件${NC}"
     exit 1
 fi
 
-if [ ! -f "target/release/等一下" ]; then
-    echo -e "${RED}❌ 构建失败: 找不到 等一下 二进制文件${NC}"
-    echo -e "${YELLOW}💡 提示: 等一下 是 Tauri 应用，需要前端资源${NC}"
+if [ ! -f "target/release/wmtools" ]; then
+    echo -e "${RED}❌ 构建失败: 找不到 wmtools 二进制文件${NC}"
+    echo -e "${YELLOW}💡 提示: wmtools 是 Tauri 应用，需要前端资源${NC}"
     exit 1
 fi
 
@@ -112,15 +112,15 @@ install_with_symlink() {
 }
 
 # 安装二进制文件
-install_with_symlink "寸止"
-install_with_symlink "等一下"
+install_with_symlink "mtools"
+install_with_symlink "wmtools"
 
 echo ""
 echo -e "${GREEN}🎉 安装完成！${NC}"
 
 # 验证安装
 echo -e "${BLUE}🔍 验证安装...${NC}"
-for cmd in "寸止" "等一下"; do
+for cmd in "mtools" "wmtools"; do
     if command -v "$cmd" >/dev/null 2>&1; then
         echo -e "${GREEN}✅ $cmd 安装成功${NC}"
         echo "   位置: $(which $cmd)"
@@ -132,21 +132,21 @@ done
 echo ""
 echo -e "${BLUE}🧪 测试新功能:${NC}"
 echo "# 测试默认模式"
-echo "寸止 --version"
+echo "mtools --version"
 echo ""
 echo "# 测试 Augment 模式 (新功能)"
-echo "MCP_AI_CLIENT=augment 寸止 --version"
+echo "MCP_AI_CLIENT=augment mtools --version"
 echo ""
 echo "# 启动设置界面"
-echo "等一下"
+echo "wmtools"
 
 echo ""
 echo -e "${YELLOW}💡 MCP 客户端配置 (支持新的图片功能):${NC}"
 cat << 'EOF'
 {
   "mcpServers": {
-    "寸止": {
-      "command": "寸止",
+    "mtools": {
+      "command": "mtools",
       "env": {
         "MCP_AI_CLIENT": "augment"
       }
@@ -159,7 +159,7 @@ echo ""
 echo -e "${BLUE}🔄 开发工作流:${NC}"
 echo "1. 修改代码后运行: cargo build --release"
 echo "2. 符号链接会自动指向新版本，无需重新安装"
-echo "3. 直接测试: 寸止 或 MCP_AI_CLIENT=augment 寸止"
+echo "3. 直接测试: mtools 或 MCP_AI_CLIENT=augment mtools"
 
 echo ""
 echo -e "${GREEN}🚀 开发环境配置完成！${NC}"

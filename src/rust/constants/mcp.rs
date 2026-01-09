@@ -1,13 +1,13 @@
 // MCP 工具相关常量
 
-/// 寸止工具标识符
-pub const TOOL_ZHI: &str = "zhi";
+/// m工具集工具标识符
+pub const TOOL_ZHI: &str = "m_ask_tool";
 
 /// 记忆管理工具标识符
-pub const TOOL_JI: &str = "ji";
+pub const TOOL_JI: &str = "m_mem_tool";
 
 /// 代码搜索工具标识符
-pub const TOOL_SOU: &str = "sou";
+pub const TOOL_SOU: &str = "m_search_tool";
 
 /// 默认启用的工具列表
 pub const DEFAULT_ENABLED_TOOLS: &[&str] = &[TOOL_ZHI, TOOL_JI, TOOL_SOU];
@@ -60,7 +60,7 @@ impl Default for McpConfig {
     fn default() -> Self {
         Self {
             tools: vec![
-                McpToolConfig::new(TOOL_ZHI, true, false), // 寸止工具不可禁用
+                McpToolConfig::new(TOOL_ZHI, true, false), // m工具集工具不可禁用
                 McpToolConfig::new(TOOL_JI, false, true),   // 记忆管理工具可禁用，默认关闭
                 McpToolConfig::new(TOOL_SOU, false, true), // 代码搜索工具可禁用，默认关闭
             ],

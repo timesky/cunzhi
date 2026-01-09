@@ -22,19 +22,19 @@ export const CORE_RULES = `- 除非特别说明否则不要创建文档、不要
 
 // 提示词常量对象
 export const PROMPT_SECTIONS = {
-  // Zhi 工具（寸止）提示词
-  zhi: {
-    base: `- 只能通过MCP \`寸止\` 对我进行询问，禁止直接询问或结束任务询问`,
-    detail: `寸止工具使用细节：
-- 需求不明确时使用 \`寸止\` 询问澄清，提供预定义选项
-- 在有多个方案的时候，需要使用 \`寸止\` 询问，而不是自作主张
-- 在有方案/策略需要更新时，需要使用 \`寸止\` 询问，而不是自作主张
-- 即将完成请求前必须调用 \`寸止\` 请求反馈
-- 在没有明确通过使用 \`寸止\` 询问并得到可以完成任务/结束时，禁止主动结束对话/请求`,
+  // Zhi 工具（m工具集）提示词
+  m_ask_tool: {
+    base: `- 只能通过MCP \`m工具集\` 对我进行询问，禁止直接询问或结束任务询问`,
+    detail: `m工具集工具使用细节：
+- 需求不明确时使用 \`m工具集\` 询问澄清，提供预定义选项
+- 在有多个方案的时候，需要使用 \`m工具集\` 询问，而不是自作主张
+- 在有方案/策略需要更新时，需要使用 \`m工具集\` 询问，而不是自作主张
+- 即将完成请求前必须调用 \`m工具集\` 请求反馈
+- 在没有明确通过使用 \`m工具集\` 询问并得到可以完成任务/结束时，禁止主动结束对话/请求`,
   } as PromptSection,
 
   // 记忆管理工具提示词
-  memory: {
+  m_mem_tool: {
     base: ``,
     detail: `记忆管理使用细节：
 - 对话开始时查询 \`回忆\` 参数 \`project_path\` 为 git 的根目录
@@ -44,18 +44,18 @@ export const PROMPT_SECTIONS = {
   } as PromptSection,
 
   // 代码搜索工具提示词
-  sou: {
+  m_search_tool: {
     base: ``,
-    detail: `代码搜索工具：如果需要查找/搜索代码，优先使用 \`sou\` 工具查询`,
+    detail: `代码搜索工具：如果需要查找/搜索代码，优先使用 \`m_search_tool\` 工具查询`,
   } as PromptSection,
 }
 
 // 默认MCP工具配置
 export const DEFAULT_MCP_TOOLS: MCPToolConfig[] = [
   {
-    id: 'zhi',
-    name: 'Zhi 智能审查工具',
-    description: '智能代码审查交互工具（寸止）',
+    id: 'm_ask_tool',
+    name: 'm_ask_tool 交互工具',
+    description: '智能代码审查交互工具（m工具集）',
     enabled: true,
     canDisable: false,
     icon: 'i-carbon-chat text-lg text-blue-600 dark:text-blue-400',
@@ -63,7 +63,7 @@ export const DEFAULT_MCP_TOOLS: MCPToolConfig[] = [
     darkIconBg: 'dark:bg-blue-900',
   },
   {
-    id: 'memory',
+    id: 'm_mem_tool',
     name: '记忆管理工具',
     description: '智能记忆存储和检索系统',
     enabled: true,
@@ -73,7 +73,7 @@ export const DEFAULT_MCP_TOOLS: MCPToolConfig[] = [
     darkIconBg: 'dark:bg-purple-900',
   },
   {
-    id: 'sou',
+    id: 'm_search_tool',
     name: '代码搜索工具',
     description: '基于查询在特定项目中搜索相关的代码上下文，支持语义搜索和增量索引',
     enabled: false,

@@ -196,7 +196,7 @@ async function openToolConfig(toolId: string) {
   currentToolId.value = toolId
 
   // 如果是代码搜索工具，加载当前配置
-  if (toolId === 'sou') {
+  if (toolId === 'm_search_tool') {
     await loadAcemcpConfig()
   }
 
@@ -280,7 +280,7 @@ async function saveAcemcpConfig() {
 
 // 保存当前工具配置
 async function saveCurrentToolConfig() {
-  if (currentToolId.value === 'sou') {
+  if (currentToolId.value === 'm_search_tool') {
     await saveAcemcpConfig()
   }
   // 未来可以添加其他工具的保存逻辑
@@ -397,7 +397,7 @@ watch(() => acemcpConfig.value.text_extensions, (list) => {
         <template #icon>
           <div class="i-carbon-connection-signal text-lg" />
         </template>
-        MCP工具配置已更改，请在您的MCP客户端中重新连接寸止服务以使更改生效。
+        MCP工具配置已更改，请在您的MCP客户端中重新连接m工具集服务以使更改生效。
       </n-alert>
 
       <!-- 加载状态 -->
@@ -492,7 +492,7 @@ watch(() => acemcpConfig.value.text_extensions, (list) => {
       :title="`${getCurrentToolName()} 工具配置`" style="width: 800px" :bordered="false" size="huge"
     >
       <!-- 代码搜索工具配置 -->
-      <div v-if="currentToolId === 'sou'">
+      <div v-if="currentToolId === 'm_search_tool'">
         <n-tabs type="line" animated>
           <!-- 基础配置标签页 -->
           <n-tab-pane name="basic" tab="基础配置">
@@ -553,7 +553,7 @@ watch(() => acemcpConfig.value.text_extensions, (list) => {
                 <template #icon>
                   <div class="i-carbon-document-text" />
                 </template>
-                代码搜索工具会自动记录操作日志，包括索引过程、搜索请求和错误信息。日志文件位于 ~/.cunzhi/log/acemcp.log
+                代码搜索工具会自动记录操作日志，包括索引过程、搜索请求和错误信息。日志文件位于 ~/.mtools/log/acemcp.log
               </n-alert>
 
               <!-- 统一的日志和调试区域 -->
@@ -668,7 +668,7 @@ watch(() => acemcpConfig.value.text_extensions, (list) => {
           <n-button @click="showToolConfigModal = false">
             取消
           </n-button>
-          <n-button v-if="currentToolId === 'sou'" type="primary" @click="saveCurrentToolConfig">
+          <n-button v-if="currentToolId === 'm_search_tool'" type="primary" @click="saveCurrentToolConfig">
             保存配置
           </n-button>
         </n-space>

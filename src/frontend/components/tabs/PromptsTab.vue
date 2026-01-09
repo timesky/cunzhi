@@ -10,7 +10,7 @@ const { mcpTools, loading: mcpLoading, loadMcpTools, enabledTools } = useMcpTool
 const promptContent = computed(() => {
   // 将后端数据格式转换为前端格式
   const frontendTools = mcpTools.value.map(tool => ({
-    id: tool.id === 'ji' ? 'memory' : tool.id, // 后端用ji，前端用memory
+    id: tool.id,
     name: tool.name,
     description: tool.description,
     enabled: tool.enabled,
@@ -20,7 +20,7 @@ const promptContent = computed(() => {
     darkIconBg: tool.dark_icon_bg,
   })).filter((tool) => {
     // 只包含有提示词配置的工具
-    return tool.id === 'zhi' || tool.id === 'memory' || tool.id === 'sou'
+    return tool.id === 'm_ask_tool' || tool.id === 'm_mem_tool' || tool.id === 'm_search_tool'
   })
 
   return generateFullPrompt(frontendTools)
